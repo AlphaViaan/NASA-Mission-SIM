@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>NASA Deep Space Simulator (Silent)</title>
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle, #020617, #000);
+  color: #7dd3fc;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+#topbar {
+  padding: 10px;
+  background: #001428;
+  color: #38bdf8;
+  letter-spacing: 2px;
+}
+
+#launchBtn {
+  position: absolute;
+  top: 50px;
+  right: 20px;
+  padding: 12px 18px;
+  background: #ff0033;
+  color: white;
+  border: none;
+  font-family: monospace;
+  cursor: pointer;
+  font-size: 14px;
+  box-shadow: 0 0 15px #ff0033;
+}
+
+#countdown {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 80px;
+  color: #ff0033;
+  display: none;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  height: 90vh;
+  gap: 8px;
+  padding: 8px;
+}
+
+.panel {
+  border: 1px solid #0ea5e9;
+  padding: 10px;
+  overflow-y: auto;
+  background: rgba(2, 6, 23, 0.9);
+}
+
+.bar {
+  width: 100%;
+  background: #0b1220;
+  height: 10px;
+  margin: 5px 0;
+}
+
+.fill {
+  width: 0%;
+  height: 10px;
+  background: #38bdf8;
+}
+</style>
+</head>
+
+<body>
+
+<div id="topbar">🛰️ DEEP SPACE SIMULATION // SILENT MODE</div>
+
+<button id="launchBtn">🚀 LAUNCH SEQUENCE</button>
+<div id="countdown"></div>
+
+<div id="grid">
+  <div class="panel" id="log"></div>
+
+  <div class="panel">
+    <div>TELEMETRY</div>
+    <div class="bar"><div id="b1" class="fill"></div></div>
+    <div class="bar"><div id="b2" class="fill"></div></div>
+    <div class="bar"><div id="b3" class="fill"></div></div>
+    <div id="telemetry"></div>
+  </div>
+
+  <div class="panel" id="status"></div>
+</div>
+
+<script>
+
+/* ================= ELEMENTS ================= */
+let logBox = document.getElementById("log");
+let statusBox = document.getElementById("status");
+let telemetry = document.getElementById("telemetry");
+let launchBtn = document.getElementById("launchBtn");
+let countdownBox = document.getElementById("countdown");
+
+/* ================= LOG ================= */
+function log(msg){
+  let time = new Date().toLocaleTimeString();
+  logBox.innerHTML += "[" + time + "] " + msg + "<br>";
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+/* ================= TELEMETRY ================= */
+function telemetryUpdate(){
+  telemetry.innerHTML =
+    "TEMP: " + (Math.random()*100).toFixed(1) + "°C<br>" +
+    "SPEED: " + (Math.random()*20000).toFixed(0) + " km/h<br>" +
+    "FUEL: " + (Math.random()*100).toFixed(1) + "%<br>" +
+    "CONNECTION: " + (Math.random() > 0.2 ? "STABLE 📡" : "WEAK ⚠");
+}
+
+/* ================= STATUS ================= */
+function status(){
+  let msgs = [
+    "Orbit stable",
+    "Scanning deep space...",
+    "Monitoring radiation levels...",
+    "Awaiting command..."
+  ];
+  statusBox.innerHTML = msgs[Math.floor(Math.random()*msgs.length)];
+}
+
+/* ================= BARS ================= */
+function bar(id){
+  let w = 0;
+  let el = document.getElementById(id);
+  setInterval(() => {
+    w += (Math.random()*2);
+    if(w > 100) w = 100;
+    el.style.width = w + "%";
+  }, 60);
+}
+
+/* ================= COUNTDOWN ================= */
+function countdown(start){
+  countdownBox.style.display = "block";
+
+  let end = Date.now() + start * 1000;
+
+  function tick(){
+    let remaining = Math.max(0, Math.round((end - Date.now()) / 1000));
+
+    countdownBox.innerText = remaining;
+
+    if(remaining === 0){
+      countdownBox.innerText = "LIFTOFF 🚀";
+      setTimeout(enterSpaceMode, 2000);
+      return;
+    }
+
+    setTimeout(tick, 1000);
+  }
+
+  tick();
+}
+
+/* ================= SPACE MODE ================= */
+function enterSpaceMode(){
+
+  document.body.innerHTML = `
+    <div id="topbar">🪐 DEEP SPACE MISSION CONTROL (SILENT)</div>
+
+    <div id="grid">
+      <div class="panel" id="log"></div>
+
+      <div class="panel">
+        <div>🛰️ TELEMETRY</div>
+        <div class="bar"><div id="b1" class="fill"></div></div>
+        <div class="bar"><div id="b2" class="fill"></div></div>
+        <div class="bar"><div id="b3" class="fill"></div></div>
+        <div id="telemetry"></div>
+      </div>
+
+      <div class="panel" id="status"></div>
+    </div>
+  `;
+
+  logBox = document.getElementById("log");
+  statusBox = document.getElementById("status");
+  telemetry = document.getElementById("telemetry");
+
+  log("🌌 Entered deep space sector");
+
+  startSpaceSystems();
+}
+
+/* ================= SPACE SYSTEMS ================= */
+function startSpaceSystems(){
+
+  setInterval(() => {
+    telemetry.innerHTML =
+      "TEMP: " + (Math.random()*-150 + 50).toFixed(1) + "°C<br>" +
+      "SPEED: " + (Math.random()*50000).toFixed(0) + " km/h<br>" +
+      "FUEL: " + (Math.random()*100).toFixed(1) + "%<br>" +
+      "CONNECTION: " + (Math.random() > 0.3 ? "STABLE 📡" : "WEAK ⚠");
+  }, 800);
+
+  setInterval(() => {
+    let msgs = [
+      "drifting beyond known sector",
+      "deep space relay active",
+      "signal distortion detected",
+      "recalibrating navigation",
+      "AI co-pilot offline"
+    ];
+
+    log(msgs[Math.floor(Math.random()*msgs.length)]);
+  }, 1200);
+
+  setInterval(() => {
+    let statusMsgs = [
+      "Cosmic radiation spike detected",
+      "Scanning asteroid field",
+      "Deep space ping received",
+      "Trajectory correction executed"
+    ];
+
+    statusBox.innerHTML = statusMsgs[Math.floor(Math.random()*statusMsgs.length)];
+  }, 1500);
+
+  ["b1","b2","b3"].forEach(id => {
+    let el = document.getElementById(id);
+    let w = 50;
+
+    setInterval(() => {
+      w += (Math.random()*4 - 2);
+      w = Math.max(0, Math.min(100, w));
+      el.style.width = w + "%";
+    }, 500);
+  });
+}
+
+/* ================= INIT ================= */
+function runLogs(){
+  let steps = [
+    "Initializing launch systems...",
+    "Calibrating trajectory...",
+    "Connecting satellites...",
+    "Running diagnostics...",
+    "Simulation engaged 🚀"
+  ];
+
+  let i = 0;
+  setInterval(() => {
+    if(i < steps.length) log(steps[i++]);
+  }, 500);
+}
+
+runLogs();
+setInterval(telemetryUpdate, 700);
+setInterval(status, 1000);
+
+bar("b1");
+bar("b2");
+bar("b3");
+
+launchBtn.addEventListener("click", () => {
+  log("🚀 LAUNCH INITIATED");
+  countdown(10);
+});
+
+</script>
+
+</body>
+</html>
